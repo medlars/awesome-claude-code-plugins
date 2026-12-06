@@ -175,6 +175,7 @@ Install or disable them dynamically with the `/plugin` command — enabling you 
 - [adamsreview](./plugins/adamsreview)
 - [slicewise](./plugins/slicewise)
 - [bullpen](./plugins/bullpen)
+- [verdictui](https://github.com/vohux-dev/verdictui-plugin) - Deterministic UI verification plugin (`verdictui-verify` skill + 30 MCP tools) replacing screenshot-wait-click loops across SwiftUI, AppKit, live macOS apps, and Chrome CDP web pages with settled semantic trees and 12 geometric/WCAG 2.1 rules. Install: `npx -y github:vohux-dev/verdictui-plugin`
 
 ### Communication & Integrations
 - [whatsapp-claude-plugin](https://github.com/Rich627/whatsapp-claude-plugin) — WhatsApp channel plugin for Claude Code. Connects as a linked device via Baileys v7 with bidirectional messaging, full media support, voice transcription, permission relay, and access control.
