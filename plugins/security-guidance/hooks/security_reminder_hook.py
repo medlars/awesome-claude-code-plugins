@@ -128,7 +128,10 @@ Only use exec() if you absolutely need shell features and the input is guarantee
 
 def get_state_file(session_id):
     """Get session-specific state file path."""
-    return os.path.expanduser(f"~/.claude/security_warnings_state_{session_id}.json")
+    import re
+
+    safe_session_id = re.sub(r"[^A-Za-z0-9_-]", "", str(session_id or "")) or "default"
+    return os.path.expanduser(f"~/.claude/security_warnings_state_{safe_session_id}.json")
 
 
 def cleanup_old_state_files():
