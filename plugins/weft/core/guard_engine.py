@@ -6,6 +6,23 @@ import sys
 
 from . import state_machine
 
+_MAX_PATTERN_LEN = 256
+_MAX_COMMAND_LEN = 8192
+# Reject nested or repeated quantifiers (e.g. (a+)+, (a*)*, ([a-z]+){2,}, (a|aa)+)
+# that cause catastrophic backtracking in Python's stdlib re engine.
+_NESTED_QUANTIFIER_RE = re.compile(
+    r"\([^)]*(?:[+*]|\{\d+,\d*\})[^)]*\)\s*(?:[+*?]|\{\d+,\d*\})"
+)
+
+
+def _is_safe_pattern(pattern: str) -> bool:
+    """Return True if pattern is bounded and free of nested-quantifier ReDoS."""
+    if not pattern or len(pattern) > _MAX_PATTERN_LEN:
+        return False
+    if _NESTED_QUANTIFIER_RE.search(pattern):
+        return False
+    return True
+
 
 def evaluate(hook_input: dict, project_dir: str | None = None) -> dict | None:
     """Check if the tool call is blocked by a guard from a non-current step.
@@ -35,8 +52,14 @@ def evaluate(hook_input: dict, project_dir: str | None = None) -> dict | None:
             pattern = guard if isinstance(guard, str) else guard.get("command_pattern", guard.get("pattern", ""))
             if not pattern:
                 continue
+            if not _is_safe_pattern(pattern):
+                print(
+                    f"[weft] Warning: unsafe or oversized guard pattern rejected (len={len(pattern)})",
+                    file=sys.stderr,
+                )
+                continue
             try:
-                if re.search(pattern, command):
+                if re.search(pattern, command[:_MAX_COMMAND_LEN]):
                     step_name = step["name"]
                     current_name = state["steps"][current_id]["name"]
                     msg = f"Blocked: command matches guard for step '{step_name}' " \
